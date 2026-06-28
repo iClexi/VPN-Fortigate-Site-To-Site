@@ -20,15 +20,6 @@ La comunicación validada es directa entre hosts finales:
 - PC-A `192.168.45.10/24` hacia PC-B `192.168.84.10/24`.
 - PC-B `192.168.84.10/24` hacia PC-A `192.168.45.10/24`.
 
-## Etiquetas del laboratorio
-
-![FortiGate A](https://img.shields.io/badge/FortiGate_A-20.25.8.46-red)
-![FortiGate B](https://img.shields.io/badge/FortiGate_B-20.25.8.50-red)
-![LAN A](https://img.shields.io/badge/LAN_A-192.168.45.0%2F24-blue)
-![LAN B](https://img.shields.io/badge/LAN_B-192.168.84.0%2F24-blue)
-![NAT](https://img.shields.io/badge/NAT-Disabled-lightgrey)
-![PFS](https://img.shields.io/badge/PFS-Disabled-lightgrey)
-
 ## Topología
 
 ```text
