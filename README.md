@@ -237,7 +237,6 @@ PC-B 192.168.84.10 -> PC-A 192.168.45.10: trace OK
 ```text
 VPN-Fortigate-Site-To-Site/
 ├── README.md
-├── MichaelRobles_2025-0845_Enlace-de-repositorio-y-video-VPN-Fortigate-Site-To-Site_P3.txt
 ├── docs/
 │   ├── Documentacion Tecnica Profesional.docx
 │   └── Documentacion Tecnica Profesional.pdf
@@ -245,6 +244,4 @@ VPN-Fortigate-Site-To-Site/
 │   ├── 01_topologia_general.png
 │   ├── 02_forti_a_interfaces.png
 │   └── ...
-└── scripts/
-    └── Configuracion_ISP.txt
 ```
