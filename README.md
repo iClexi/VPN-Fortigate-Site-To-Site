@@ -1,3 +1,38 @@
+**English** &nbsp; / &nbsp; [Español](README.es.md)
+
+<h1 align="center">FortiGate site-to-site IPsec</h1>
+
+<p align="center"><a href="https://youtu.be/_G2pM1x7R9A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
+
+Two FortiGate appliances connect separate LANs. Compare the route, Phase 2 selectors and policies for each direction with the client test.
+
+![Original topology · FortiGate site-to-site IPsec](imagenes/01_topologia_general.png)
+
+## Read the evidence
+
+| Sequence | Capture | Source |
+|---|---|---|
+| 1 | [Static routes](imagenes/05_forti_a_rutas_estaticas.png) | Image 05 |
+| 2 | [Selectors on A](imagenes/09_forti_a_phase2_selector.png) | Image 09 |
+| 3 | [Selectors on B](imagenes/17_forti_b_phase2_selector.png) | Image 17 |
+| 4 | [LAN to VPN](imagenes/19_forti_b_policy_lan_b_to_vpn.png) | Image 19 |
+| 5 | [VPN to LAN](imagenes/22_forti_b_policy_vpn_to_lan_b.png) | Image 22 |
+| 6 | [Client traffic](imagenes/23_pc_a_show_ip_ping_lan_b.png) | Image 23 |
+
+When the tunnel is up, check the policy direction, matching addresses and return route before changing tunnel settings.
+
+[All captures](./imagenes/) · [Verification sheet](docs/check.md) · [Fortinet](https://docs.fortinet.com/document/managed-fortigate-service/latest/service-catalog-use-cases/620219/use-case-remote-2-site-to-site-ipsec-vpn)
+
+The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
+
+---
+
+[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
+
+<a id="original"></a>
+<details>
+<summary>Original documentation / Documento original</summary>
+
 # VPN Fortigate Site-To-Site
 
 ![FortiGate](https://img.shields.io/badge/FortiGate-VM64-red)
@@ -245,3 +280,6 @@ VPN-Fortigate-Site-To-Site/
 │   ├── 02_forti_a_interfaces.png
 │   └── ...
 ```
+
+
+</details>
