@@ -46,7 +46,11 @@ La topología usada tiene dos redes LAN, un router ISP y dos firewalls FortiGate
 
 > Los switches funcionan en capa 2. Esta topología no utiliza VLAN.
 
-## Script de configuración del ISP
+## Configuración del router ISP
+
+Conecta `GigabitEthernet0/0` a FortiGate A y `GigabitEthernet0/1` a FortiGate B. Ambos enlaces usan una máscara /30. Las descripciones de interfaz corresponden al video.
+
+![Direcciones del ISP y comando para guardar](imagenes/isp-router-interfaces.png)
 
 ```cisco
 enable
@@ -54,15 +58,17 @@ configure terminal
 hostname ISP
 no ip domain-lookup
 
-interface gigabitEthernet0/0
- description Hacia FortiGate-1 WAN-ISP port1
+interface GigabitEthernet0/0
+ description Hacia FortiGate A port1
  ip address 20.25.8.45 255.255.255.252
  no shutdown
+ exit
 
-interface gigabitEthernet0/1
- description Hacia FortiGate-2 WAN-ISP port1
+interface GigabitEthernet0/1
+ description Hacia FortiGate B port1
  ip address 20.25.8.49 255.255.255.252
  no shutdown
+ exit
 
 end
 write memory
@@ -147,6 +153,10 @@ Las dos políticas permiten iniciar la comunicación desde cualquiera de las dos
 
 ## Configuración de FortiGate B
 
+La sesión de administración había caducado al cambiar al segundo cortafuegos. Vuelve a iniciar sesión y abre **Red → Interfaces** en FortiGate B.
+
+![Sesión de administración caducada en FortiGate B](imagenes/fortigate-b-session-expired.png)
+
 ### Interfaces
 
 ![FortiGate B interfaces](imagenes/12_forti_b_interfaces.png)
@@ -188,9 +198,9 @@ Esta política permite que LAN B salga hacia el túnel VPN para comunicarse con 
 
 `LAN B` corresponde a la subnet `192.168.84.0/24` asociada a `TRANSIT-SW2 (port3)`.
 
-![Objeto LAN A](imagenes/21_forti_b_policy_lan_a_destination.png)
+![Objeto de dirección LAN A en FortiGate B](imagenes/fortigate-b-lan-a-address.png)
 
-`LAN A` corresponde a la subnet remota `192.168.45.0/24`.
+Al abrir el destino de la regla, el objeto LAN A muestra la red remota `192.168.45.0/24`. La interfaz figura como `any`.
 
 ![FortiGate B política VPN a LAN B](imagenes/22_forti_b_policy_vpn_to_lan_b.png)
 

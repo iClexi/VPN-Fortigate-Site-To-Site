@@ -48,21 +48,27 @@ Each LAN has a FortiGate as its gateway. The ISP connects the WAN interfaces. IP
 
 ## ISP router configuration
 
+Connect `GigabitEthernet0/0` to FortiGate A and `GigabitEthernet0/1` to FortiGate B. Both links use a /30 mask. The interface descriptions below match the recording.
+
+![ISP interface addresses and save command](imagenes/isp-router-interfaces.png)
+
 ```cisco
 enable
 configure terminal
 hostname ISP
 no ip domain-lookup
 
-interface gigabitEthernet0/0
- description To FortiGate-1 WAN-ISP port1
+interface GigabitEthernet0/0
+ description Hacia FortiGate A port1
  ip address 20.25.8.45 255.255.255.252
  no shutdown
+ exit
 
-interface gigabitEthernet0/1
- description To FortiGate-2 WAN-ISP port1
+interface GigabitEthernet0/1
+ description Hacia FortiGate B port1
  ip address 20.25.8.49 255.255.255.252
  no shutdown
+ exit
 
 end
 write memory
@@ -147,6 +153,10 @@ The two policies allow initiation from either side of the tunnel.
 
 ## FortiGate B configuration
 
+The management session expired when switching to the second firewall. After signing in again, open **Network → Interfaces** on FortiGate B.
+
+![Expired FortiGate B administration session](imagenes/fortigate-b-session-expired.png)
+
 ### Interfaces
 
 ![FortiGate B interfaces](imagenes/12_forti_b_interfaces.png)
@@ -188,9 +198,9 @@ This outbound policy allows hosts on LAN B to reach LAN A through the tunnel.
 
 The `LAN B` address object represents `192.168.84.0/24` on `TRANSIT-SW2 (port3)`.
 
-![LAN A destination address object](imagenes/21_forti_b_policy_lan_a_destination.png)
+![The LAN A address object on FortiGate B](imagenes/fortigate-b-lan-a-address.png)
 
-The `LAN A` object represents the remote subnet `192.168.45.0/24`.
+In the Destination column, the LAN A object shows the remote network `192.168.45.0/24`. Its interface is set to `any`.
 
 ![Inbound policy from the VPN to LAN B](imagenes/22_forti_b_policy_vpn_to_lan_b.png)
 
