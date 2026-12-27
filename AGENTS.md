@@ -1,10 +1,8 @@
-# FortiGate site-to-site IPsec
+# FortiGate Site-to-Site VPN
 
-Preserve all original captures and the report in Spanish. This repository records a particular lab, not a deployment target.
+Keep each README self-contained. Preserve the order of the network configuration and the measured results in both languages. Each image belongs next to the setting or test it illustrates. Give each captured state a descriptive caption, and identify the cause of a failure only if it is visible or recorded in the report.
 
-- Keep these checkpoints in order: Static routes, Selectors on A, Selectors on B, LAN to VPN, VPN to LAN, Client traffic.
-- Update both versions of the check sheet when the evidence changes. Keep recorded observations separate from a new test.
-- Never push a configuration to equipment from this repository. Reproduce changes only on isolated test devices with fresh credentials.
+Keep the project video and one report in the current language. Retain the original diagrams, scripts and reports. Use placeholders for credentials in new material. A local documentation edit must never configure a live device.
 
 ## Before submitting
 

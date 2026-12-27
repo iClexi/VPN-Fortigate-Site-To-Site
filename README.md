@@ -1,96 +1,52 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
-<h1 align="center">FortiGate site-to-site IPsec</h1>
-
-<p align="center"><a href="https://youtu.be/_G2pM1x7R9A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Spanish original</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
-
-<!-- reports:start -->
-
-**Full report** · [English](docs/technical-report.en.pdf) · [Español](docs/Documentacion%20Tecnica%20Profesional.pdf) · 31 pages
-
-[5 timestamped frames from the recording](docs/video/video.md)
-
-<!-- reports:end -->
-
-Two FortiGate appliances connect separate LANs. Compare the route, Phase 2 selectors and policies for each direction with the client test.
-
-![Original topology · FortiGate site-to-site IPsec](imagenes/01_topologia_general.png)
-
-## Read the evidence
-
-| Sequence | Capture | Source |
-|---|---|---|
-| 1 | [Static routes](imagenes/05_forti_a_rutas_estaticas.png) | Image 05 |
-| 2 | [Selectors on A](imagenes/09_forti_a_phase2_selector.png) | Image 09 |
-| 3 | [Selectors on B](imagenes/17_forti_b_phase2_selector.png) | Image 17 |
-| 4 | [LAN to VPN](imagenes/19_forti_b_policy_lan_b_to_vpn.png) | Image 19 |
-| 5 | [VPN to LAN](imagenes/22_forti_b_policy_vpn_to_lan_b.png) | Image 22 |
-| 6 | [Client traffic](imagenes/23_pc_a_show_ip_ping_lan_b.png) | Image 23 |
-
-When the tunnel is up, check the policy direction, matching addresses and return route before changing tunnel settings.
-
-[All captures](./imagenes/) · [Verification sheet](docs/check.md) · [Fortinet](https://docs.fortinet.com/document/managed-fortigate-service/latest/service-catalog-use-cases/620219/use-case-remote-2-site-to-site-ipsec-vpn)
-
-The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
-
----
-
-[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
-
-<a id="original"></a>
-<details>
-<summary>Original documentation / Documento original</summary>
-
-# VPN Fortigate Site-To-Site
+<h1 align="center">FortiGate Site-to-Site VPN</h1>
 
 ![FortiGate](https://img.shields.io/badge/FortiGate-VM64-red)
 ![VPN](https://img.shields.io/badge/VPN-Site--to--Site-blue)
 ![IPsec](https://img.shields.io/badge/IPsec-IKEv2-orange)
-![Estado](https://img.shields.io/badge/Estado-Funcional-brightgreen)
+![Status](https://img.shields.io/badge/Status-Operational-brightgreen)
 ![GNS3](https://img.shields.io/badge/GNS3-Lab-green)
 
-**Estudiante:** Michael Robles  
-**Matrícula:** 2025-0845  
-**Repositorio:** https://github.com/iClexi/VPN-Fortigate-Site-To-Site  
-**Video:** https://youtu.be/_G2pM1x7R9A
+**Michael Robles** · [Video](https://youtu.be/_G2pM1x7R9A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [ISP configuration](scripts/Configuracion_ISP.txt)
 
-## Descripción
+## Overview
 
-Este repositorio documenta la implementación de una **VPN Site-to-Site con FortiGate** en GNS3. El laboratorio conecta dos redes LAN independientes mediante un túnel IPsec entre dos firewalls FortiGate. El router ISP funciona únicamente como medio de tránsito WAN entre ambos extremos.
+This **FortiGate site-to-site VPN** connects two separate LANs through an IPsec tunnel in GNS3. The ISP router carries WAN traffic between the two firewalls.
 
-La comunicación validada es directa entre hosts finales:
+Both tests ran directly between the end hosts.
 
-- PC-A `192.168.45.10/24` hacia PC-B `192.168.84.10/24`.
-- PC-B `192.168.84.10/24` hacia PC-A `192.168.45.10/24`.
+- PC-A `192.168.45.10/24` to PC-B `192.168.84.10/24`.
+- PC-B `192.168.84.10/24` to PC-A `192.168.45.10/24`.
 
-## Topología
+## Topology
 
 ```text
 PC-A --- FortiGate A --- ISP --- FortiGate B --- PC-B
 ```
 
-![Topología general](imagenes/01_topologia_general.png)
+![GNS3 topology with two sites and one ISP](imagenes/01_topologia_general.png)
 
-La topología usada tiene dos redes LAN, un router ISP y dos firewalls FortiGate. El ISP conecta los dos FortiGate por sus interfaces WAN. El túnel IPsec permite que las redes privadas se comuniquen sin que el ISP conozca rutas internas hacia las LAN.
+Each LAN has a FortiGate as its gateway. The ISP connects the WAN interfaces. IPsec carries traffic between the private networks without requiring routes to either LAN on the ISP.
 
-## Direccionamiento IP
+## IP addressing
 
-| Equipo | Interfaz | Rol | IP |
+| Device | Interface | Role | IP |
 |---|---|---|---|
 | FortiGate A | port1 | WAN-ISP | `20.25.8.46/30` |
 | FortiGate A | port3 | LAN A | `192.168.45.1/24` |
 | FortiGate A | port2 | GUI | `192.168.68.250/22` |
-| ISP | Gi0/0 | Hacia FortiGate A | `20.25.8.45/30` |
-| ISP | Gi0/1 | Hacia FortiGate B | `20.25.8.49/30` |
+| ISP | Gi0/0 | To FortiGate A | `20.25.8.45/30` |
+| ISP | Gi0/1 | To FortiGate B | `20.25.8.49/30` |
 | FortiGate B | port1 | WAN-ISP | `20.25.8.50/30` |
 | FortiGate B | port3 | LAN B | `192.168.84.1/24` |
 | FortiGate B | port2 | GUI | `192.168.68.251/22` |
 | PC-A | e0 | Host LAN A | `192.168.45.10/24` |
 | PC-B | e0 | Host LAN B | `192.168.84.10/24` |
 
-> No se utilizaron VLANs en esta práctica. Los switches funcionan únicamente como elementos de capa 2.
+> Both switches operate at Layer 2. This topology uses no VLANs.
 
-## Script de configuración del ISP
+## ISP router configuration
 
 ```cisco
 enable
@@ -99,12 +55,12 @@ hostname ISP
 no ip domain-lookup
 
 interface gigabitEthernet0/0
- description Hacia FortiGate-1 WAN-ISP port1
+ description To FortiGate-1 WAN-ISP port1
  ip address 20.25.8.45 255.255.255.252
  no shutdown
 
 interface gigabitEthernet0/1
- description Hacia FortiGate-2 WAN-ISP port1
+ description To FortiGate-2 WAN-ISP port1
  ip address 20.25.8.49 255.255.255.252
  no shutdown
 
@@ -112,161 +68,169 @@ end
 write memory
 ```
 
-## Parámetros principales de la VPN
+## VPN parameters
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
-| Tipo | IPsec Site-to-Site |
-| Creación | Custom desde GUI |
+| Type | Site-to-site IPsec |
+| Setup | Custom tunnel in the GUI |
 | IKE | Version 2 |
-| PSK | `ITLA20250845` |
+| PSK | `<pre-shared-key>` |
 | Phase 1 | `DES-SHA256` |
-| Grupo DH | `14` |
+| DH group | `14` |
 | Phase 2 | `DES-SHA256` |
 | PFS | Disabled |
-| NAT Traversal | Enabled |
-| DPD | On Demand |
-| NAT en políticas | Disabled |
+| NAT traversal | Enabled |
+| DPD | On demand |
+| Policy NAT | Disabled |
 
-## Configuración de FortiGate A
+## FortiGate A configuration
 
 ### Interfaces
 
 ![FortiGate A interfaces](imagenes/02_forti_a_interfaces.png)
 
-FortiGate A usa `port1` como interfaz WAN hacia el ISP y `port3` como interfaz LAN para la red 192.168.45.0/24.
+FortiGate A uses `port1` for the WAN link to the ISP and `port3` for the `192.168.45.0/24` LAN.
 
-![FortiGate A WAN](imagenes/03_forti_a_wan_port1.png)
+![FortiGate A WAN address on port1](imagenes/03_forti_a_wan_port1.png)
 
-La interfaz `WAN-ISP (port1)` tiene la IP `20.25.8.46/30` y se conecta contra el ISP en `20.25.8.45`.
+`WAN-ISP (port1)` has the address `20.25.8.46/30`. Its ISP neighbor is `20.25.8.45`.
 
-![FortiGate A LAN](imagenes/04_forti_a_lan_port3.png)
+![FortiGate A LAN gateway on port3](imagenes/04_forti_a_lan_port3.png)
 
-La interfaz `TRANSIT-SW1 (port3)` funciona como gateway de LAN A con la IP `192.168.45.1/24`.
+`TRANSIT-SW1 (port3)` is the gateway for LAN A at `192.168.45.1/24`.
 
-### Rutas estáticas
+### Static routes
 
-![FortiGate A rutas estáticas](imagenes/05_forti_a_rutas_estaticas.png)
+![FortiGate A default route and route to LAN B](imagenes/05_forti_a_rutas_estaticas.png)
 
-FortiGate A tiene una ruta por defecto hacia el ISP y una ruta hacia la LAN B por el túnel VPN:
+The default route points to the ISP. The more specific route to LAN B uses the VPN tunnel.
 
-- `0.0.0.0/0` vía `20.25.8.45` por `WAN-ISP (port1)`.
-- `192.168.84.0/24` por `VPN A B`.
+- `0.0.0.0/0` via `20.25.8.45` on `WAN-ISP (port1)`.
+- `192.168.84.0/24` through `VPN A B`.
 
-### Túnel VPN A B
+### VPN A B tunnel
 
-![FortiGate A VPN UP](imagenes/06_forti_a_vpn_up.png)
+![VPN A B tunnel status](imagenes/06_forti_a_vpn_up.png)
 
-El túnel `VPN A B` aparece en estado **UP**, indicando que Phase 1 y Phase 2 ya negociaron correctamente.
+`VPN A B` shows **UP** after both phases of negotiation complete.
 
-![FortiGate A red del túnel](imagenes/07_forti_a_vpn_network.png)
+![FortiGate B as the remote peer on A](imagenes/07_forti_a_vpn_network.png)
 
-En FortiGate A el peer remoto es `20.25.8.50`, que corresponde al WAN de FortiGate B.
+The remote peer is `20.25.8.50`, the WAN address of FortiGate B.
 
-![FortiGate A Phase 1](imagenes/08_forti_a_vpn_phase1.png)
+![FortiGate A Phase 1 settings](imagenes/08_forti_a_vpn_phase1.png)
 
-La autenticación usa clave precompartida, IKEv2 y propuesta `DES-SHA256`.
+Phase 1 uses a pre-shared key, IKEv2 and the `DES-SHA256` proposal.
 
-![FortiGate A Phase 2](imagenes/09_forti_a_phase2_selector.png)
+![Local and remote selectors on FortiGate A](imagenes/09_forti_a_phase2_selector.png)
 
-El selector Phase 2 de FortiGate A usa:
+The Phase 2 selector on FortiGate A covers the following networks.
 
-- Local: `192.168.45.0/24`.
-- Remoto: `192.168.84.0/24`.
+- Local network `192.168.45.0/24`.
+- Remote network `192.168.84.0/24`.
 
-![FortiGate A Phase 2 avanzado](imagenes/10_forti_a_phase2_avanzado.png)
+![FortiGate A advanced Phase 2 settings](imagenes/10_forti_a_phase2_avanzado.png)
 
-La propuesta Phase 2 usa `DES-SHA256`, puertos/protocolo en `All`, auto-negotiate habilitado y PFS deshabilitado.
+Phase 2 uses `DES-SHA256` with all ports and protocols selected. Auto-negotiate is enabled and PFS is disabled.
 
-### Políticas de FortiGate A
+### FortiGate A firewall policies
 
-![FortiGate A políticas](imagenes/11_forti_a_politicas_firewall.png)
+![Inbound and outbound firewall policies on A](imagenes/11_forti_a_politicas_firewall.png)
 
-Políticas configuradas en FortiGate A:
+The two policies allow initiation from either side of the tunnel.
 
-| Dirección | Source | Destination | Service | NAT |
+| Direction | Source | Destination | Service | NAT |
 |---|---|---|---|---|
 | LAN A -> VPN A B | LAN A | LAN B | ALL | Disabled |
 | VPN A B -> LAN A | LAN B | LAN A | ALL | Disabled |
 
-## Configuración de FortiGate B
+## FortiGate B configuration
 
 ### Interfaces
 
 ![FortiGate B interfaces](imagenes/12_forti_b_interfaces.png)
 
-FortiGate B usa `port1` como WAN hacia el ISP y `port3` como LAN para la red 192.168.84.0/24.
+FortiGate B uses `port1` for the WAN and `port3` for the `192.168.84.0/24` LAN.
 
-### Túnel VPN B - A
+### VPN B - A tunnel
 
-![FortiGate B VPN UP](imagenes/13_forti_b_vpn_up.png)
+![VPN B - A tunnel status](imagenes/13_forti_b_vpn_up.png)
 
-El túnel `VPN B - A` también aparece en estado **UP**.
+`VPN B - A` also shows **UP**.
 
-![FortiGate B red del túnel](imagenes/14_forti_b_vpn_network.png)
+![FortiGate A as the remote peer on B](imagenes/14_forti_b_vpn_network.png)
 
-En FortiGate B el peer remoto es `20.25.8.46`, que corresponde al WAN de FortiGate A.
+The remote peer is `20.25.8.46`, the WAN address of FortiGate A.
 
-![FortiGate B Phase 1](imagenes/15_forti_b_vpn_phase1.png)
+![FortiGate B Phase 1 settings](imagenes/15_forti_b_vpn_phase1.png)
 
-La Phase 1 de FortiGate B coincide con FortiGate A: IKEv2, PSK y `DES-SHA256`.
+The Phase 1 settings match FortiGate A. Both peers use IKEv2, a pre-shared key and `DES-SHA256`.
 
-![FortiGate B Phase 2 lista](imagenes/16_forti_b_phase2_lista.png)
+![FortiGate B Phase 2 selector list](imagenes/16_forti_b_phase2_lista.png)
 
-El selector Phase 2 de FortiGate B está invertido respecto a FortiGate A:
+FortiGate B reverses the local and remote networks in its Phase 2 selector.
 
-- Local: `192.168.84.0/24`.
-- Remoto: `192.168.45.0/24`.
+- Local network `192.168.84.0/24`.
+- Remote network `192.168.45.0/24`.
 
-![FortiGate B Phase 2 detalle](imagenes/17_forti_b_phase2_selector.png)
+![Reversed network selectors on B](imagenes/17_forti_b_phase2_selector.png)
 
-![FortiGate B Phase 2 avanzado](imagenes/18_forti_b_phase2_avanzado.png)
+![FortiGate B advanced Phase 2 settings](imagenes/18_forti_b_phase2_avanzado.png)
 
-### Políticas de FortiGate B
+### FortiGate B firewall policies
 
-![FortiGate B política LAN B a VPN](imagenes/19_forti_b_policy_lan_b_to_vpn.png)
+![Outbound policy from LAN B to the tunnel](imagenes/19_forti_b_policy_lan_b_to_vpn.png)
 
-Esta política permite que LAN B salga hacia el túnel VPN para comunicarse con LAN A.
+This outbound policy allows hosts on LAN B to reach LAN A through the tunnel.
 
-![Objeto LAN B](imagenes/20_forti_b_policy_lan_b_source.png)
+![LAN B source address object](imagenes/20_forti_b_policy_lan_b_source.png)
 
-`LAN B` corresponde a la subnet `192.168.84.0/24` asociada a `TRANSIT-SW2 (port3)`.
+The `LAN B` address object represents `192.168.84.0/24` on `TRANSIT-SW2 (port3)`.
 
-![Objeto LAN A](imagenes/21_forti_b_policy_lan_a_destination.png)
+![LAN A destination address object](imagenes/21_forti_b_policy_lan_a_destination.png)
 
-`LAN A` corresponde a la subnet remota `192.168.45.0/24`.
+The `LAN A` object represents the remote subnet `192.168.45.0/24`.
 
-![FortiGate B política VPN a LAN B](imagenes/22_forti_b_policy_vpn_to_lan_b.png)
+![Inbound policy from the VPN to LAN B](imagenes/22_forti_b_policy_vpn_to_lan_b.png)
 
-La política `VPN_TO_LAN_B` permite el tráfico que entra desde el túnel `VPN B - A` hacia `TRANSIT-SW2 (port3)`. Esta política fue clave para permitir el ping desde PC-A hacia PC-B.
+The tunnel was **UP**, but PC-A could not ping PC-B. The `VPN_TO_LAN_B` policy allowed traffic from `VPN B - A` to `TRANSIT-SW2 (port3)`.
 
-## Pruebas de conectividad
+![Inbound policy on the second firewall](imagenes/fortigate-b-inbound-traffic.png)
 
-### PC-A hacia PC-B
+The active inbound rule shows `ACCEPT`, NAT disabled and 1.12 kB of traffic. The counter confirms that the rule matched packets.
 
-![PC-A ping LAN B](imagenes/23_pc_a_show_ip_ping_lan_b.png)
+## Connectivity tests
 
-PC-A tiene la IP `192.168.45.10/24` y logra hacer ping exitosamente hacia PC-B `192.168.84.10`.
+### PC-A to PC-B
 
-![PC-A trace LAN B](imagenes/24_pc_a_trace_lan_b.png)
+![Address and ping replies on PC-A](imagenes/23_pc_a_show_ip_ping_lan_b.png)
 
-El trace-route desde PC-A muestra salida por `192.168.45.1`, cruce por la VPN y llegada al destino `192.168.84.10`. El salto con asteriscos es normal porque el túnel IPsec no siempre se muestra como un salto visible.
+PC-A has the address `192.168.45.10/24`. All five requests from `ping 192.168.84.10` received replies.
 
-### PC-B hacia PC-A
+![Route from PC-A to PC-B](imagenes/24_pc_a_trace_lan_b.png)
 
-![PC-B ping LAN A](imagenes/25_pc_b_ping_lan_a.png)
+`trace 192.168.84.10` leaves through `192.168.45.1` and reaches PC-B. The second hop does not respond to the trace. The final ICMP type 3, code 3 reply comes from the destination itself.
 
-PC-B logra hacer ping hacia PC-A `192.168.45.10`, validando comunicación en sentido contrario.
+### PC-B to PC-A
 
-![PC-B trace LAN A](imagenes/26_pc_b_trace_lan_a.png)
+![VPCS rejects SHOW IP and accepts show ip on PC-B](imagenes/pc-b-show-ip.png)
 
-El trace-route desde PC-B confirma el camino de retorno hacia LAN A.
+On PC-B, VPCS returned `Bad command` for `SHOW IP`. Lowercase `show ip` displayed `192.168.84.10/24` and the gateway `192.168.84.1`.
 
-## Resultado final
+![Ping replies on PC-B](imagenes/25_pc_b_ping_lan_a.png)
 
-La VPN Site-to-Site quedó funcional. Los túneles aparecen en estado **UP**, los selectores Phase 2 coinciden correctamente y las políticas de firewall permiten el tráfico entre ambas LAN con NAT deshabilitado.
+All five requests from `ping 192.168.45.10` received replies from PC-A.
 
-Pruebas validadas:
+![Route from PC-B to PC-A](imagenes/26_pc_b_trace_lan_a.png)
+
+`trace 192.168.45.10` confirms the return path through the LAN B gateway at `192.168.84.1`.
+
+## Result
+
+The site-to-site VPN carried traffic in both directions. Both tunnels showed **UP**, the Phase 2 selectors matched, and the firewall policies allowed traffic between the two LANs with NAT disabled.
+
+The two clients produced the following results.
 
 ```text
 PC-A 192.168.45.10 -> PC-B 192.168.84.10: ping OK
@@ -275,19 +239,6 @@ PC-B 192.168.84.10 -> PC-A 192.168.45.10: ping OK
 PC-B 192.168.84.10 -> PC-A 192.168.45.10: trace OK
 ```
 
-## Estructura del repositorio recomendada
+---
 
-```text
-VPN-Fortigate-Site-To-Site/
-├── README.md
-├── docs/
-│   ├── Documentacion Tecnica Profesional.docx
-│   └── Documentacion Tecnica Profesional.pdf
-├── imagenes/
-│   ├── 01_topologia_general.png
-│   ├── 02_forti_a_interfaces.png
-│   └── ...
-```
-
-
-</details>
+Michael Robles · [MIT License](LICENSE)
