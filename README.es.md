@@ -4,6 +4,14 @@
 
 <p align="center"><a href="https://youtu.be/_G2pM1x7R9A">Ver el laboratorio</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Informe técnico</a> &nbsp; · &nbsp; <a href="./scripts/">Archivos de configuración</a></p>
 
+<!-- reports:start -->
+
+**Informe completo** · [Español](docs/Documentacion%20Tecnica%20Profesional.pdf) · [English](docs/technical-report.en.pdf) · 31 páginas
+
+[5 capturas del video con marcas de tiempo](docs/video/video.es.md)
+
+<!-- reports:end -->
+
 Dos equipos FortiGate conectan redes locales distintas. Compara la ruta, los selectores de fase 2 y las políticas de ambos sentidos con la prueba del cliente.
 
 ![Topología original · IPsec entre sedes con FortiGate](imagenes/01_topologia_general.png)

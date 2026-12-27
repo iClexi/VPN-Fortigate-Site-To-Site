@@ -2,7 +2,15 @@
 
 <h1 align="center">FortiGate site-to-site IPsec</h1>
 
-<p align="center"><a href="https://youtu.be/_G2pM1x7R9A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
+<p align="center"><a href="https://youtu.be/_G2pM1x7R9A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/Documentacion%20Tecnica%20Profesional.pdf">Spanish original</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
+
+<!-- reports:start -->
+
+**Full report** · [English](docs/technical-report.en.pdf) · [Español](docs/Documentacion%20Tecnica%20Profesional.pdf) · 31 pages
+
+[5 timestamped frames from the recording](docs/video/video.md)
+
+<!-- reports:end -->
 
 Two FortiGate appliances connect separate LANs. Compare the route, Phase 2 selectors and policies for each direction with the client test.
 
