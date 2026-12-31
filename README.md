@@ -2,13 +2,9 @@
 
 <h1 align="center">FortiGate Site-to-Site VPN</h1>
 
-![FortiGate](https://img.shields.io/badge/FortiGate-VM64-red)
-![VPN](https://img.shields.io/badge/VPN-Site--to--Site-blue)
-![IPsec](https://img.shields.io/badge/IPsec-IKEv2-orange)
-![Status](https://img.shields.io/badge/Status-Operational-brightgreen)
-![GNS3](https://img.shields.io/badge/GNS3-Lab-green)
-
 **Michael Robles** · [Video](https://youtu.be/_G2pM1x7R9A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [ISP configuration](scripts/Configuracion_ISP.txt)
+
+> The screenshots come from the original lab. Identifying details have been masked in this edition.
 
 ## Overview
 
@@ -27,7 +23,7 @@ PC-A --- FortiGate A --- ISP --- FortiGate B --- PC-B
 
 ![GNS3 topology with two sites and one ISP](imagenes/01_topologia_general.png)
 
-Each LAN has a FortiGate as its gateway. The ISP connects the WAN interfaces. IPsec carries traffic between the private networks without requiring routes to either LAN on the ISP.
+In GNS3 each PC connects directly to its FortiGate. Each firewall uses `e0` toward the ISP and `e2` toward its LAN. The management interface labels these ports `port1` and `port3`, respectively. The ISP only needs the transit networks.
 
 ## IP addressing
 
@@ -44,11 +40,11 @@ Each LAN has a FortiGate as its gateway. The ISP connects the WAN interfaces. IP
 | PC-A | e0 | Host LAN A | `192.168.45.10/24` |
 | PC-B | e0 | Host LAN B | `192.168.84.10/24` |
 
-> Both switches operate at Layer 2. This topology uses no VLANs.
+> `TRANSIT-SW1` and `TRANSIT-SW2` are interface aliases. The diagram shows no intervening switches or VLAN configuration.
 
 ## ISP router configuration
 
-Connect `GigabitEthernet0/0` to FortiGate A and `GigabitEthernet0/1` to FortiGate B. Both links use a /30 mask. The interface descriptions below match the recording.
+The screenshot and the block below show the ISP instructions. The linked file labels the ports toward A and B differently but uses the same addresses and `/30` masks. The text includes `write memory` without a console response confirming the save.
 
 ![ISP interface addresses and save command](imagenes/isp-router-interfaces.png)
 
@@ -90,13 +86,15 @@ write memory
 | DPD | On demand |
 | Policy NAT | Disabled |
 
+These values describe the lab. NAT traversal is a tunnel setting. The NAT column in each policy separately indicates whether the LAN addresses are translated.
+
 ## FortiGate A configuration
 
 ### Interfaces
 
 ![FortiGate A interfaces](imagenes/02_forti_a_interfaces.png)
 
-FortiGate A uses `port1` for the WAN link to the ISP and `port3` for the `192.168.45.0/24` LAN.
+On A, `port1` faces the ISP and `port3` faces LAN `192.168.45.0/24`. The management address on `port2` sits outside the hosts’ data path.
 
 ![FortiGate A WAN address on port1](imagenes/03_forti_a_wan_port1.png)
 
@@ -110,7 +108,7 @@ FortiGate A uses `port1` for the WAN link to the ISP and `port3` for the `192.16
 
 ![FortiGate A default route and route to LAN B](imagenes/05_forti_a_rutas_estaticas.png)
 
-The default route points to the ISP. The more specific route to LAN B uses the VPN tunnel.
+Both routes show `Enabled`. The route to LAN B is more specific than the default for PC-B. The remote FortiGate’s WAN address still uses the ISP route.
 
 - `0.0.0.0/0` via `20.25.8.45` on `WAN-ISP (port1)`.
 - `192.168.84.0/24` through `VPN A B`.
@@ -119,15 +117,15 @@ The default route points to the ISP. The more specific route to LAN B uses the V
 
 ![VPN A B tunnel status](imagenes/06_forti_a_vpn_up.png)
 
-`VPN A B` shows **UP** after both phases of negotiation complete.
+`VPN A B` shows `Up` on `WAN-ISP (port1)`. This is the tunnel status at the time of the capture. To check whether a request from PC-A reached PC-B, look at B’s inbound policy and the host replies.
 
 ![FortiGate B as the remote peer on A](imagenes/07_forti_a_vpn_network.png)
 
-The remote peer is `20.25.8.50`, the WAN address of FortiGate B.
+Remote gateway `20.25.8.50` is B’s WAN address. The screen also shows NAT traversal enabled and dead peer detection set to `On Demand`.
 
 ![FortiGate A Phase 1 settings](imagenes/08_forti_a_vpn_phase1.png)
 
-Phase 1 uses a pre-shared key, IKEv2 and the `DES-SHA256` proposal.
+A has IKEv2, pre-shared key authentication, `DES-SHA256` and group `14` selected. The key field is masked.
 
 ![Local and remote selectors on FortiGate A](imagenes/09_forti_a_phase2_selector.png)
 
@@ -138,13 +136,13 @@ The Phase 2 selector on FortiGate A covers the following networks.
 
 ![FortiGate A advanced Phase 2 settings](imagenes/10_forti_a_phase2_avanzado.png)
 
-Phase 2 uses `DES-SHA256` with all ports and protocols selected. Auto-negotiate is enabled and PFS is disabled.
+Phase 2 shows `DES-SHA256`, auto-negotiation enabled and PFS disabled. The ports and protocol are set to `All`.
 
 ### FortiGate A firewall policies
 
 ![Inbound and outbound firewall policies on A](imagenes/11_forti_a_politicas_firewall.png)
 
-The two policies allow initiation from either side of the tunnel.
+On A, `LAN A TO VPN` accepts sessions initiated by PC-A. `VPN TO LAN A` accepts sessions initiated by PC-B through the tunnel. Both rows show `ACCEPT` with NAT disabled.
 
 | Direction | Source | Destination | Service | NAT |
 |---|---|---|---|---|
@@ -153,7 +151,7 @@ The two policies allow initiation from either side of the tunnel.
 
 ## FortiGate B configuration
 
-The management session expired when switching to the second firewall. After signing in again, open **Network → Interfaces** on FortiGate B.
+Switching to B produced `Your session has expired.` This message concerns the web console session. Sign in again and open **Network → Interfaces** to identify the ports before inspecting the tunnel.
 
 ![Expired FortiGate B administration session](imagenes/fortigate-b-session-expired.png)
 
@@ -161,21 +159,21 @@ The management session expired when switching to the second firewall. After sign
 
 ![FortiGate B interfaces](imagenes/12_forti_b_interfaces.png)
 
-FortiGate B uses `port1` for the WAN and `port3` for the `192.168.84.0/24` LAN.
+On B, `port1` carries the WAN address `20.25.8.50/30` and `port3` is PC-B’s gateway at `192.168.84.1/24`. `port2` is for management.
 
 ### VPN B - A tunnel
 
 ![VPN B - A tunnel status](imagenes/13_forti_b_vpn_up.png)
 
-`VPN B - A` also shows **UP**.
+`VPN B - A` shows `Up` on `WAN-ISP (port1)`. This is B’s view of the same site-to-site tunnel.
 
 ![FortiGate A as the remote peer on B](imagenes/14_forti_b_vpn_network.png)
 
-The remote peer is `20.25.8.46`, the WAN address of FortiGate A.
+B points to `20.25.8.46`, A’s WAN address. The authentication section shows IKEv2 and a masked pre-shared key.
 
 ![FortiGate B Phase 1 settings](imagenes/15_forti_b_vpn_phase1.png)
 
-The Phase 1 settings match FortiGate A. Both peers use IKEv2, a pre-shared key and `DES-SHA256`.
+B’s Phase 1 proposal matches A’s `DES-SHA256` and group `14`. B also displays a lifetime of `86400` seconds.
 
 ![FortiGate B Phase 2 selector list](imagenes/16_forti_b_phase2_lista.png)
 
@@ -186,29 +184,33 @@ FortiGate B reverses the local and remote networks in its Phase 2 selector.
 
 ![Reversed network selectors on B](imagenes/17_forti_b_phase2_selector.png)
 
+In the editor, check `Tunnel Mode`, `IPv4` and the mask `255.255.255.0` in both fields. A’s remote LAN must be B’s local LAN.
+
 ![FortiGate B advanced Phase 2 settings](imagenes/18_forti_b_phase2_avanzado.png)
+
+Under `Advanced`, B shows `DES-SHA256`, PFS disabled and auto-negotiation enabled. Both port fields and the protocol are set to `All`, as on A.
 
 ### FortiGate B firewall policies
 
 ![Outbound policy from LAN B to the tunnel](imagenes/19_forti_b_policy_lan_b_to_vpn.png)
 
-This outbound policy allows hosts on LAN B to reach LAN A through the tunnel.
+`LAN B TO VPN` accepts sessions initiated on B toward LAN A. Check the address objects in the source and destination columns.
 
 ![LAN B source address object](imagenes/20_forti_b_policy_lan_b_source.png)
 
-The `LAN B` address object represents `192.168.84.0/24` on `TRANSIT-SW2 (port3)`.
+The `LAN B` source object represents `192.168.84.0/24` on `TRANSIT-SW2 (port3)`.
 
 ![The LAN A address object on FortiGate B](imagenes/fortigate-b-lan-a-address.png)
 
-In the Destination column, the LAN A object shows the remote network `192.168.45.0/24`. Its interface is set to `any`.
+The `LAN A` destination represents `192.168.45.0/24`. The `any` value applies to the object’s interface. The policy still sends traffic through the tunnel.
 
 ![Inbound policy from the VPN to LAN B](imagenes/22_forti_b_policy_vpn_to_lan_b.png)
 
-The tunnel was **UP**, but PC-A could not ping PC-B. The `VPN_TO_LAN_B` policy allowed traffic from `VPN B - A` to `TRANSIT-SW2 (port3)`.
+The original report (section 7.4) locates the block from PC-A to PC-B where traffic left the tunnel for LAN B. The highlighted row shows the correction on B. `VPN_TO_LAN_B` allows LAN A to reach LAN B from `VPN B - A` through `TRANSIT-SW2 (port3)`.
 
 ![Inbound policy on the second firewall](imagenes/fortigate-b-inbound-traffic.png)
 
-The active inbound rule shows `ACCEPT`, NAT disabled and 1.12 kB of traffic. The counter confirms that the rule matched packets.
+Active rule `(3)` shows `ACCEPT`, NAT disabled and `1.12 kB`. The dimmed row `(2)` shows `0 B`. The counter records traffic on the rule without identifying individual requests or replies.
 
 ## Connectivity tests
 
@@ -234,13 +236,13 @@ All five requests from `ping 192.168.45.10` received replies from PC-A.
 
 ![Route from PC-B to PC-A](imagenes/26_pc_b_trace_lan_a.png)
 
-`trace 192.168.45.10` confirms the return path through the LAN B gateway at `192.168.84.1`.
+`trace 192.168.45.10` starts at `192.168.84.1`. Hop 2 is silent again. Hop 3 identifies PC-A with `Destination port unreachable` (ICMP type 3, code 3). The destination’s response confirms the probe arrived. The asterisks do not identify the intermediate device.
 
 ## Result
 
-The site-to-site VPN carried traffic in both directions. Both tunnels showed **UP**, the Phase 2 selectors matched, and the firewall policies allowed traffic between the two LANs with NAT disabled.
+Both ends showed `Up`. Each host initiated an ICMP test and received five replies. The traces reached their destinations without identifying the second hop. The tests do not measure throughput or establish that other services work.
 
-The two clients produced the following results.
+This summary covers the VPCS results. Here `trace OK` means the destination replied.
 
 ```text
 PC-A 192.168.45.10 -> PC-B 192.168.84.10: ping OK
@@ -248,6 +250,10 @@ PC-A 192.168.45.10 -> PC-B 192.168.84.10: trace OK
 PC-B 192.168.84.10 -> PC-A 192.168.45.10: ping OK
 PC-B 192.168.84.10 -> PC-A 192.168.45.10: trace OK
 ```
+
+### If only one direction fails
+
+For a new check, follow the session initiator. If [PC-A to PC-B](#pc-a-to-pc-b) fails, inspect [A’s specific route](#static-routes), `LAN A TO VPN` on A and the [active inbound rule on B](#fortigate-b-firewall-policies). If [PC-B to PC-A](#pc-b-to-pc-a) fails, check B’s route to LAN A, `LAN B TO VPN` on B and `VPN TO LAN A` on A. Compare counters before and after the test. If the inbound rule records traffic without a reply, check the destination’s gateway.
 
 ---
 
