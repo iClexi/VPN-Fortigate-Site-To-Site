@@ -1,10 +1,24 @@
 <p align="right"><a href="README.md">English</a></p>
 
-<h1 align="center">VPN Site-to-Site con FortiGate</h1>
+<h1 align="center">VPN de sitio a sitio con FortiGate</h1>
 
-**Michael Robles** · [Video](https://youtu.be/_G2pM1x7R9A) · [Informe técnico (PDF)](docs/Documentacion%20Tecnica%20Profesional.pdf) · [Configuración del ISP](scripts/Configuracion_ISP.txt)
+[Video](https://youtu.be/_G2pM1x7R9A) · [Informe técnico (PDF)](docs/Documentacion%20Tecnica%20Profesional.pdf) · [Configuración del ISP](scripts/Configuracion_ISP.txt)
 
 > Las capturas corresponden a la prueba original. En esta edición se han ocultado los datos de identificación.
+
+## Índice
+
+1. [Descripción](#descripción)
+2. [Objetivo del laboratorio](#objetivo-del-laboratorio)
+3. [Topología](#topología)
+4. [Estructura del repositorio](#estructura-del-repositorio)
+5. [Direccionamiento IP](#direccionamiento-ip)
+6. [Configuración del router ISP](#configuración-del-router-isp)
+7. [Parámetros principales de la VPN](#parámetros-principales-de-la-vpn)
+8. [Configuración de FortiGate A](#configuración-de-fortigate-a)
+9. [Configuración de FortiGate B](#configuración-de-fortigate-b)
+10. [Pruebas de conectividad](#pruebas-de-conectividad)
+11. [Resultado final](#resultado-final)
 
 ## Descripción
 
@@ -15,6 +29,15 @@ La comunicación se validó directamente entre los dos hosts finales.
 - PC-A `192.168.45.10/24` hacia PC-B `192.168.84.10/24`.
 - PC-B `192.168.84.10/24` hacia PC-A `192.168.45.10/24`.
 
+## Objetivo del laboratorio
+
+La topología usada tiene dos redes LAN, un router ISP y dos firewalls FortiGate. El ISP conecta los dos FortiGate por sus interfaces WAN. El túnel IPsec permite que las redes privadas se comuniquen sin que el ISP conozca rutas internas hacia las LAN.
+
+1. Dar alcance a las dos interfaces WAN mediante el router ISP.
+2. Configurar el túnel entre los dos FortiGate y las rutas hacia la LAN opuesta.
+3. Comprobar la política de salida de una sede y la de entrada de la otra.
+4. Iniciar `ping` y `trace` desde cada PC para verificar ambos sentidos de la comunicación.
+
 ## Topología
 
 ```text
@@ -24,6 +47,14 @@ PC-A --- FortiGate A --- ISP --- FortiGate B --- PC-B
 ![Topología general](imagenes/01_topologia_general.png)
 
 En GNS3, cada PC se conecta directamente a su FortiGate. Los enlaces `e0` de los cortafuegos van al ISP y los `e2` a cada LAN. En la interfaz de administración se identifican como `port1` y `port3`, respectivamente. El ISP solo necesita las redes de tránsito.
+
+## Estructura del repositorio
+
+| Carpeta | Contenido de la práctica |
+| --- | --- |
+| [`scripts/`](scripts/) | Configuración de las dos interfaces de tránsito del ISP. Las pantallas de cada FortiGate se explican en su sección. |
+| [`imagenes/`](imagenes/) | Topología y evidencias de la práctica. La guía enlaza 30 imágenes junto a los pasos que ilustran. |
+| `docs/` | Informe técnico enlazado en la cabecera y traducción de la licencia. |
 
 ## Direccionamiento IP
 
@@ -257,4 +288,4 @@ Para una nueva comprobación, sigue el sentido de inicio de la sesión. Si falla
 
 ---
 
-Michael Robles · [Licencia MIT](docs/LICENSE.es.md)
+iClexi · [Licencia MIT](docs/LICENSE.es.md)

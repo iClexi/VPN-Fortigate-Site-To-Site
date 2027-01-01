@@ -1,10 +1,24 @@
 <p align="right"><a href="README.es.md">Español</a></p>
 
-<h1 align="center">FortiGate Site-to-Site VPN</h1>
+<h1 align="center">FortiGate site-to-site VPN</h1>
 
-**Michael Robles** · [Video](https://youtu.be/_G2pM1x7R9A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [ISP configuration](scripts/Configuracion_ISP.txt)
+[Video](https://youtu.be/_G2pM1x7R9A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [ISP configuration](scripts/Configuracion_ISP.txt)
 
 > The screenshots come from the original lab. Identifying details have been masked in this edition.
+
+## Contents
+
+1. [Overview](#overview)
+2. [Lab objective](#lab-objective)
+3. [Topology](#topology)
+4. [Repository structure](#repository-structure)
+5. [IP addressing](#ip-addressing)
+6. [ISP router configuration](#isp-router-configuration)
+7. [VPN parameters](#vpn-parameters)
+8. [FortiGate A configuration](#fortigate-a-configuration)
+9. [FortiGate B configuration](#fortigate-b-configuration)
+10. [Connectivity tests](#connectivity-tests)
+11. [Result](#result)
 
 ## Overview
 
@@ -15,6 +29,15 @@ Both tests ran directly between the end hosts.
 - PC-A `192.168.45.10/24` to PC-B `192.168.84.10/24`.
 - PC-B `192.168.84.10/24` to PC-A `192.168.45.10/24`.
 
+## Lab objective
+
+The topology contains two LANs, an ISP router and two FortiGate firewalls. The ISP connects the WAN interfaces. An IPsec tunnel carries traffic between the private networks without requiring the ISP to know their internal routes.
+
+1. Connect the two WAN interfaces through the ISP router.
+2. Configure the tunnel between the FortiGate devices and routes to the opposite LAN.
+3. Check the outbound policy at one site and the inbound policy at the other.
+4. Initiate `ping` and `trace` at each PC to verify both directions.
+
 ## Topology
 
 ```text
@@ -24,6 +47,14 @@ PC-A --- FortiGate A --- ISP --- FortiGate B --- PC-B
 ![GNS3 topology with two sites and one ISP](imagenes/01_topologia_general.png)
 
 In GNS3 each PC connects directly to its FortiGate. Each firewall uses `e0` toward the ISP and `e2` toward its LAN. The management interface labels these ports `port1` and `port3`, respectively. The ISP only needs the transit networks.
+
+## Repository structure
+
+| Folder | Lab material |
+| --- | --- |
+| [`scripts/`](scripts/) | Settings for both ISP transit interfaces. Each FortiGate screen is explained in its corresponding section. |
+| [`imagenes/`](imagenes/) | Topology and lab evidence. The guide includes 30 images alongside the steps they illustrate. |
+| `docs/` | Technical report linked at the top of the guide and a Spanish translation of the license. |
 
 ## IP addressing
 
@@ -257,4 +288,4 @@ For a new check, follow the session initiator. If [PC-A to PC-B](#pc-a-to-pc-b) 
 
 ---
 
-Michael Robles · [MIT License](LICENSE)
+iClexi · [MIT License](LICENSE)
